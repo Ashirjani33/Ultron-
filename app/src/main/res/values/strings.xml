@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Ultron AI</string>
+    <string name="tagline">Autonomous Cybernetic Command HUD</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Disconnect Session</string>
+    <string name="auth_subtitle">Authenticate via Google Identity to unlock Neural Core, Cerebro Cloud Memory, and Omni-Link Telemetry.</string>
+    <string name="nav_core">Core</string>
+    <string name="nav_matrix">Matrix</string>
+    <string name="nav_vision">Vision</string>
+    <string name="nav_cerebro">Cerebro</string>
+    <string name="nav_link">Omni-Link</string>
+    <string name="command_hint">Issue directive to Ultron…</string>
+    <string name="send_command">Execute</string>
+    <string name="voice_input">Voice Input</string>
+    <string name="avatar_toggle">Toggle Avatar / Reactor Core</string>
+    <string name="ultron_avatar_desc">Ultron tactical neural avatar</string>
+    <string name="confirm_action_title">Protocol Confirmation Required</string>
+    <string name="confirm_proceed">Authorize</string>
+    <string name="confirm_cancel">Abort</string>
+</resources>

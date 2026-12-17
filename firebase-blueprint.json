@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "MemoryNode": {
+      "title": "MemoryNode",
+      "description": "Cerebro neural knowledge graph node authored or extracted for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "label": {
+          "type": "string",
+          "description": "Short node title or concept label."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Fact", "Project", "Contact", "Preference", "Protocol", "Insight"],
+          "description": "Knowledge classification."
+        },
+        "details": {
+          "type": "string",
+          "description": "Detailed memory payload."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Semantic tags (max 10)."
+        },
+        "importance": {
+          "type": "integer",
+          "description": "Priority score from 1 to 10."
+        },
+        "linkedNodeIds": {
+          "type": "array",
+          "description": "IDs of related Cerebro nodes (max 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "label", "category", "details", "tags", "importance", "linkedNodeIds", "createdAt", "updatedAt"]
+    },
+    "WorkspacePreset": {
+      "title": "WorkspacePreset",
+      "description": "Workspace Matrix orchestrator mode and theme configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of workspace preset."
+        },
+        "modeKey": {
+          "type": "string",
+          "description": "Identifier key for mode behavior."
+        },
+        "accentHex": {
+          "type": "string",
+          "description": "HUD accent color hex string."
+        },
+        "description": {
+          "type": "string",
+          "description": "Summary of workspace environment."
+        },
+        "sfxPreset": {
+          "type": "string",
+          "description": "Audio feedback profile."
+        },
+        "focusMinutes": {
+          "type": "integer",
+          "description": "Default Chronos focus timer duration in minutes."
+        },
+        "quickUrls": {
+          "type": "array",
+          "description": "Quick launch endpoints or URLs (max 8)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["userId", "name", "modeKey", "accentHex", "description", "sfxPreset", "focusMinutes", "quickUrls", "createdAt", "updatedAt"]
+    },
+    "DroneDossier": {
+      "title": "DroneDossier",
+      "description": "Compiled multi-angle Sub-Ultron Drone Swarm research dossier.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "targetQuery": {
+          "type": "string",
+          "description": "Research objective submitted to the swarm."
+        },
+        "reconSummary": {
+          "type": "string",
+          "description": "DRN-01 Technical & Recon findings."
+        },
+        "economicSummary": {
+          "type": "string",
+          "description": "DRN-02 Market & Economic findings."
+        },
+        "architectureSummary": {
+          "type": "string",
+          "description": "DRN-03 Risk & Architecture findings."
+        },
+        "executiveVerdict": {
+          "type": "string",
+          "description": "Synthesized executive briefing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["userId", "targetQuery", "reconSummary", "economicSummary", "architectureSummary", "executiveVerdict", "createdAt", "updatedAt"]
+    },
+    "CommandLog": {
+      "title": "CommandLog",
+      "description": "Persistent command and Ultron response transcript item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ULTRON"],
+          "description": "Message speaker."
+        },
+        "message": {
+          "type": "string",
+          "description": "Transcript content."
+        },
+        "taskMode": {
+          "type": "string",
+          "description": "HUD task state associated with the interaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": ["userId", "role", "message", "taskMode", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/memory_nodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/MemoryNode" },
+      "description": "User-scoped Cerebro knowledge graph nodes."
+    },
+    "/users/{userId}/workspace_presets/{presetId}": {
+      "schema": { "$ref": "#/entities/WorkspacePreset" },
+      "description": "User-scoped Workspace Matrix presets."
+    },
+    "/users/{userId}/drone_dossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/DroneDossier" },
+      "description": "User-scoped Drone Swarm intelligence dossiers."
+    },
+    "/users/{userId}/command_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CommandLog" },
+      "description": "User-scoped Ultron conversation transcript."
+    }
+  }
+}

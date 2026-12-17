@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isStringList(val, maxSize) {
+      return val is list && val.size() <= maxSize && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidMemoryNode(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+             data.category in ['Fact', 'Project', 'Contact', 'Preference', 'Protocol', 'Insight'] &&
+             data.details is string && data.details.size() <= 2000 &&
+             isStringList(data.tags, 10) &&
+             data.importance is int && data.importance >= 1 && data.importance <= 10 &&
+             isStringList(data.linkedNodeIds, 15);
+    }
+
+    function isValidWorkspacePreset(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.modeKey is string && data.modeKey.size() >= 1 && data.modeKey.size() <= 32 &&
+             data.accentHex is string && data.accentHex.size() >= 4 && data.accentHex.size() <= 9 &&
+             data.description is string && data.description.size() <= 300 &&
+             data.sfxPreset is string && data.sfxPreset.size() >= 1 && data.sfxPreset.size() <= 32 &&
+             data.focusMinutes is int && data.focusMinutes >= 5 && data.focusMinutes <= 240 &&
+             isStringList(data.quickUrls, 8);
+    }
+
+    function isValidDroneDossier(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.targetQuery is string && data.targetQuery.size() >= 1 && data.targetQuery.size() <= 300 &&
+             data.reconSummary is string && data.reconSummary.size() <= 4000 &&
+             data.economicSummary is string && data.economicSummary.size() <= 4000 &&
+             data.architectureSummary is string && data.architectureSummary.size() <= 4000 &&
+             data.executiveVerdict is string && data.executiveVerdict.size() <= 4000;
+    }
+
+    function isValidCommandLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.role in ['USER', 'ULTRON'] &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 8000 &&
+             data.taskMode is string && data.taskMode.size() >= 1 && data.taskMode.size() <= 32;
+    }
+
+    match /users/{userId} {
+      match /memory_nodes/{nodeId} {
+        allow get: if isOwner(userId) && isValidId(nodeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(nodeId) &&
+                         incoming().keys().hasAll(['userId', 'label', 'category', 'details', 'tags', 'importance', 'linkedNodeIds', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'label', 'category', 'details', 'tags', 'importance', 'linkedNodeIds', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidMemoryNode(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(nodeId) &&
+                         isValidMemoryNode(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['label', 'category', 'details', 'tags', 'importance', 'linkedNodeIds', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(nodeId);
+      }
+
+      match /workspace_presets/{presetId} {
+        allow get: if isOwner(userId) && isValidId(presetId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(presetId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'modeKey', 'accentHex', 'description', 'sfxPreset', 'focusMinutes', 'quickUrls', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'modeKey', 'accentHex', 'description', 'sfxPreset', 'focusMinutes', 'quickUrls', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidWorkspacePreset(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(presetId) &&
+                         isValidWorkspacePreset(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'modeKey', 'accentHex', 'description', 'sfxPreset', 'focusMinutes', 'quickUrls', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(presetId);
+      }
+
+      match /drone_dossiers/{dossierId} {
+        allow get: if isOwner(userId) && isValidId(dossierId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(dossierId) &&
+                         incoming().keys().hasAll(['userId', 'targetQuery', 'reconSummary', 'economicSummary', 'architectureSummary', 'executiveVerdict', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'targetQuery', 'reconSummary', 'economicSummary', 'architectureSummary', 'executiveVerdict', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidDroneDossier(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(dossierId) &&
+                         isValidDroneDossier(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['targetQuery', 'reconSummary', 'economicSummary', 'architectureSummary', 'executiveVerdict', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dossierId);
+      }
+
+      match /command_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'role', 'message', 'taskMode', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'role', 'message', 'taskMode', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCommandLog(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidCommandLog(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['message', 'taskMode', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

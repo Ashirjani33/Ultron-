@@ -1,0 +1,6 @@
+{
+  "name": "Ultron AI",
+  "description": "Mobile cybernetic command HUD with Gemini AI, Cerebro memory graph, Omni-Vision, Drone Swarm research, telemetry, and Omni-Link desktop bridge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
